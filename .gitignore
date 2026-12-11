@@ -1,0 +1,13 @@
+.DS_Store
+._*
+*.swp
+*.tmp
+*.log
+.env
+.env.*
+.github_token
+.obsidian/workspace*.json
+vault/02_Areas/Università/
+**/allegati/
+.agents/
+GEMINI.md

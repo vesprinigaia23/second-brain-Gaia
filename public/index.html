@@ -1,0 +1,409 @@
+<!DOCTYPE html>
+<html lang="it" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Second Brain — PARA &amp; Zettelkasten</title>
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <div id="app" class="app-shell">
+    <!-- Left Sidebar -->
+    <aside id="sidebar" class="sidebar">
+      <div class="sidebar-header">
+        <div class="brand" id="brand-home" role="button" tabindex="0" title="Torna alla Dashboard">
+          <span class="brand-glyph">🧠</span>
+          <div class="brand-text">
+            <strong>Second Brain</strong>
+            <span>PARA + Zettelkasten</span>
+          </div>
+        </div>
+        <button id="theme-toggle" class="icon-btn" title="Cambia tema (Chiaro/Scuro)" aria-label="Cambia tema">◐</button>
+      </div>
+
+      <div class="quick-actions-grid">
+        <button id="btn-quick-capture" class="action-pill primary" title="Cattura rapida (⌘K)">
+          <span>⚡ Cattura</span>
+          <kbd>⌘K</kbd>
+        </button>
+        <button id="btn-daily-note" class="action-pill" title="Apri o crea Daily Note di oggi (⌘D)">
+          <span>📅 Oggi</span>
+          <kbd>⌘D</kbd>
+        </button>
+        <button id="btn-view-dashboard" class="action-pill active" title="Dashboard &amp; Task">
+          <span>🏠 Home</span>
+        </button>
+        <button id="btn-view-graph" class="action-pill" title="Grafo Conoscenza (⌘G)">
+          <span>🕸️ Grafo</span>
+          <kbd>⌘G</kbd>
+        </button>
+        <button id="btn-import-modal" class="action-pill" title="Importa Slide Moodle o Appunti Word">
+          <span>📥 Importa</span>
+        </button>
+        <button id="btn-new-course-modal" class="action-pill" title="Crea nuovo corso in Università">
+          <span>🎓 Corso</span>
+        </button>
+      </div>
+
+      <div class="search-box-wrap">
+        <input
+          id="search-input"
+          type="search"
+          placeholder="Cerca note, #tag o testo... (⌘/)"
+          autocomplete="off"
+        />
+        <div id="active-filters" class="active-filters hidden"></div>
+      </div>
+
+      <div class="sidebar-scroll">
+        <div id="search-results-panel" class="sidebar-section hidden">
+          <div class="section-header">
+            <span>Risultati ricerca</span>
+            <button id="btn-clear-search" class="text-btn">Reset</button>
+          </div>
+          <div id="search-results-list" class="note-list"></div>
+        </div>
+
+        <div class="sidebar-section">
+          <div class="section-header">
+            <span>Struttura PARA</span>
+            <button id="btn-new-note-modal" class="text-btn" title="Nuova nota">+ Nuova</button>
+          </div>
+          <div id="folder-tree" class="folder-tree"></div>
+        </div>
+
+        <div class="sidebar-section">
+          <div class="section-header">
+            <span>Tag</span>
+          </div>
+          <div id="tag-cloud" class="tag-cloud"></div>
+        </div>
+      </div>
+
+      <div class="sidebar-footer">
+        <span id="vault-path-label" class="vault-path" title="Cartella locale dei file Markdown">vault/</span>
+      </div>
+    </aside>
+
+    <!-- Main Center Workspace -->
+    <main class="main-area">
+      <header class="topbar">
+        <div class="topbar-left">
+          <button id="btn-toggle-sidebar" class="icon-btn" title="Mostra/nascondi sidebar">☰</button>
+          <div id="topbar-context" class="topbar-context">
+            <span class="context-badge">Dashboard &amp; Panoramica</span>
+          </div>
+        </div>
+
+        <div id="note-toolbar" class="topbar-note-controls hidden">
+          <select id="note-folder-select" class="compact-select" title="Sposta in cartella PARA"></select>
+          <input id="note-title-input" class="title-input" type="text" placeholder="Titolo nota" />
+          <div class="segmented" role="group" aria-label="Modalità vista nota">
+            <button class="seg-btn" data-mode="edit">Editor</button>
+            <button class="seg-btn active" data-mode="split">Split</button>
+            <button class="seg-btn" data-mode="preview">Lettura</button>
+          </div>
+          <span id="save-status" class="save-status">Salvato</span>
+          <button id="btn-local-graph" class="icon-btn" title="Vedi nel Grafo">🕸️</button>
+          <button id="btn-archive-note" class="icon-btn" title="Sposta in 04_Archive">📦</button>
+          <button id="btn-delete-note" class="icon-btn danger" title="Elimina nota">🗑️</button>
+        </div>
+
+        <div class="topbar-right">
+          <button id="btn-toggle-inspector" class="icon-btn" title="Mostra/nascondi pannello connessioni">◫</button>
+        </div>
+      </header>
+
+      <!-- View 1: Dashboard -->
+      <section id="view-dashboard" class="workspace-view active">
+        <div class="dashboard-container">
+          <div class="dash-hero">
+            <div>
+              <h1>Il tuo Second Brain</h1>
+              <p>File Markdown locali organizzati con <strong>PARA</strong> + <strong>Zettelkasten</strong>, collegati in tempo reale.</p>
+            </div>
+            <div class="dash-hero-actions">
+              <button id="dash-btn-daily" class="btn primary">📅 Apri Daily Note di oggi</button>
+              <button id="dash-btn-import" class="btn">📥 Importa Slide / Word</button>
+              <button id="dash-btn-course" class="btn">🎓 Nuovo Corso</button>
+              <button id="dash-btn-capture" class="btn">⚡ Cattura in Inbox</button>
+              <button id="dash-btn-new" class="btn">+ Nuova nota</button>
+            </div>
+          </div>
+
+          <div id="dash-stats" class="stats-grid"></div>
+
+          <div class="dash-grid">
+            <div class="dash-card">
+              <div class="card-head">
+                <h2>📥 Inbox da smistare</h2>
+                <span id="dash-inbox-badge" class="pill-count">0</span>
+              </div>
+              <div id="dash-inbox-list" class="card-list"></div>
+            </div>
+
+            <div class="dash-card">
+              <div class="card-head">
+                <h2>✅ Task aperti nel Vault</h2>
+                <span id="dash-tasks-badge" class="pill-count">0</span>
+              </div>
+              <div id="dash-tasks-list" class="card-list"></div>
+            </div>
+
+            <div class="dash-card">
+              <div class="card-head">
+                <h2>🧩 Crea da Template</h2>
+              </div>
+              <div id="dash-templates-list" class="templates-grid"></div>
+            </div>
+
+            <div class="dash-card">
+              <div class="card-head">
+                <h2>🕒 Modificate di recente</h2>
+              </div>
+              <div id="dash-recent-list" class="card-list"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- View 2: Note Editor & Preview -->
+      <section id="view-note" class="workspace-view">
+        <div class="md-format-bar" id="md-format-bar">
+          <button class="fmt-btn" data-md="h2" title="Titolo H2">H2</button>
+          <button class="fmt-btn" data-md="bold" title="Grassetto"><strong>B</strong></button>
+          <button class="fmt-btn" data-md="italic" title="Corsivo"><em>I</em></button>
+          <button class="fmt-btn" data-md="task" title="Checkbox task">☑ Task</button>
+          <button class="fmt-btn" data-md="wikilink" title="Inserisci [[Wiki-link]]">[[Link]]</button>
+          <button class="fmt-btn" data-md="quote" title="Citazione">❝</button>
+          <button class="fmt-btn" data-md="code" title="Blocco codice">&lt;/&gt;</button>
+          <span class="fmt-hint">Suggerimento: digita <code>[[</code> per collegare qualsiasi nota</span>
+        </div>
+
+        <div id="editor-split-container" class="editor-split mode-split">
+          <div class="editor-pane">
+            <textarea
+              id="note-editor"
+              class="note-textarea"
+              spellcheck="true"
+              placeholder="Scrivi in Markdown... Usa [[Nome Nota]] per collegare idee e #tag per categorizzare."
+            ></textarea>
+            <div id="wikilink-autocomplete" class="autocomplete-menu hidden"></div>
+          </div>
+          <div class="preview-pane">
+            <div id="note-meta-bar" class="note-meta-bar"></div>
+            <article id="note-preview" class="markdown-body"></article>
+          </div>
+        </div>
+      </section>
+
+      <!-- View 3: Interactive Knowledge Graph -->
+      <section id="view-graph" class="workspace-view">
+        <div class="graph-toolbar">
+          <div class="graph-controls-left">
+            <button id="graph-mode-global" class="btn small active">Grafo Globale</button>
+            <button id="graph-mode-local" class="btn small">Grafo Nota Attiva</button>
+            <label class="checkbox-inline">
+              <input id="graph-toggle-ghosts" type="checkbox" checked />
+              <span>Mostra note da creare</span>
+            </label>
+          </div>
+          <div class="graph-controls-right">
+            <button id="graph-zoom-in" class="btn small">+</button>
+            <button id="graph-zoom-out" class="btn small">−</button>
+            <button id="graph-reset" class="btn small">Centra</button>
+          </div>
+        </div>
+        <div class="graph-stage">
+          <canvas id="graph-canvas"></canvas>
+          <div id="graph-tooltip" class="graph-tooltip hidden"></div>
+          <div id="graph-legend" class="graph-legend"></div>
+        </div>
+      </section>
+    </main>
+
+    <!-- Right Inspector Panel -->
+    <aside id="inspector" class="inspector">
+      <div class="inspector-header">
+        <strong>Connessioni &amp; Contesto</strong>
+      </div>
+      <div id="inspector-empty" class="inspector-empty">
+        <p>Seleziona una nota per vedere:</p>
+        <ul>
+          <li>🔗 Backlink in entrata</li>
+          <li>↗️ Collegamenti in uscita</li>
+          <li>📑 Sommario delle sezioni</li>
+          <li>✅ Task della nota</li>
+        </ul>
+      </div>
+      <div id="inspector-content" class="inspector-scroll hidden">
+        <div class="inspector-section">
+          <div class="section-header">
+            <span>🔗 Backlink (<span id="ins-backlinks-count">0</span>)</span>
+          </div>
+          <div id="ins-backlinks" class="ins-list"></div>
+        </div>
+
+        <div class="inspector-section">
+          <div class="section-header">
+            <span>↗️ Collegamenti in uscita (<span id="ins-outgoing-count">0</span>)</span>
+          </div>
+          <div id="ins-outgoing" class="ins-list"></div>
+        </div>
+
+        <div class="inspector-section">
+          <div class="section-header">
+            <span>✅ Task nella nota (<span id="ins-tasks-count">0</span>)</span>
+          </div>
+          <div id="ins-tasks" class="ins-list"></div>
+        </div>
+
+        <div class="inspector-section">
+          <div class="section-header">
+            <span>📑 Sommario</span>
+          </div>
+          <div id="ins-outline" class="ins-list"></div>
+        </div>
+      </div>
+    </aside>
+  </div>
+
+  <!-- Modal: Quick Capture (Inbox) -->
+  <div id="modal-capture" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="capture-modal-title">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h3 id="capture-modal-title">⚡ Cattura Rapida (Inbox)</h3>
+        <button class="icon-btn modal-close" data-close="modal-capture">✕</button>
+      </div>
+      <form id="capture-form" class="modal-body">
+        <div class="field-row">
+          <label>Destinazione</label>
+          <div class="segmented full">
+            <button type="button" class="seg-btn active" data-capture-mode="inbox_note">📥 Nuova nota in 00_Inbox</button>
+            <button type="button" class="seg-btn" data-capture-mode="daily_append">📅 Aggiungi alla Daily Note</button>
+          </div>
+        </div>
+        <div class="field-row" id="capture-title-row">
+          <label for="capture-title">Titolo (opzionale)</label>
+          <input id="capture-title" type="text" placeholder="Generato automaticamente se lasciato vuoto" />
+        </div>
+        <div class="field-row">
+          <label for="capture-text">Idea, link, appunto o attività</label>
+          <textarea id="capture-text" rows="4" placeholder="Scrivi al volo... puoi usare [[wiki-link]] e #tag" required></textarea>
+        </div>
+        <div class="field-row split-row">
+          <div>
+            <label for="capture-tags">Tag (separati da virgola)</label>
+            <input id="capture-tags" type="text" placeholder="es. idea, lettura, lavoro" />
+          </div>
+          <label class="checkbox-inline align-end">
+            <input id="capture-as-task" type="checkbox" />
+            <span>Salva come task (<code>- [ ]</code>)</span>
+          </label>
+        </div>
+        <div class="modal-actions">
+          <button type="button" class="btn modal-close" data-close="modal-capture">Annulla</button>
+          <button type="submit" class="btn primary">Salva cattura</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal: New Note / From Template -->
+  <div id="modal-new-note" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="new-note-modal-title">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h3 id="new-note-modal-title">📝 Nuova Nota</h3>
+        <button class="icon-btn modal-close" data-close="modal-new-note">✕</button>
+      </div>
+      <form id="new-note-form" class="modal-body">
+        <div class="field-row">
+          <label for="new-note-title">Titolo della nota</label>
+          <input id="new-note-title" type="text" placeholder="Es. Appunti su apprendimento attivo" required />
+        </div>
+        <div class="field-row">
+          <label for="new-note-folder">Cartella PARA</label>
+          <select id="new-note-folder"></select>
+        </div>
+        <div class="field-row">
+          <label for="new-note-subfolder">Sottocartella (opzionale, es. Università/Analisi 1)</label>
+          <input id="new-note-subfolder" type="text" list="subfolder-suggestions" placeholder="Lascia vuoto per cartella principale" />
+          <datalist id="subfolder-suggestions"></datalist>
+        </div>
+        <div class="field-row">
+          <label for="new-note-template">Template (opzionale)</label>
+          <select id="new-note-template">
+            <option value="">Nota standard vuota</option>
+          </select>
+        </div>
+        <div class="modal-actions">
+          <button type="button" class="btn modal-close" data-close="modal-new-note">Annulla</button>
+          <button type="submit" class="btn primary">Crea nota</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal: New University Course -->
+  <div id="modal-course" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="course-modal-title">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h3 id="course-modal-title">🎓 Nuovo Corso Universitario</h3>
+        <button class="icon-btn modal-close" data-close="modal-course">✕</button>
+      </div>
+      <form id="course-form" class="modal-body">
+        <div class="field-row">
+          <label for="course-name-input">Nome del corso / esame</label>
+          <input id="course-name-input" type="text" placeholder="Es. Analisi Matematica 1, Diritto Privato..." required />
+        </div>
+        <p class="modal-hint">Verrà creata la cartella <code>02_Areas/Università/&lt;Corso&gt;/</code> con la nota <strong>Hub Corso</strong> e la sottocartella <code>allegati/</code> per le slide.</p>
+        <div class="modal-actions">
+          <button type="button" class="btn modal-close" data-close="modal-course">Annulla</button>
+          <button type="submit" class="btn primary">Crea Corso</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal: Import Slides (Moodle) & Word Notes -->
+  <div id="modal-import" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="import-modal-title">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h3 id="import-modal-title">📥 Importa Slide Moodle &amp; Appunti Word</h3>
+        <button class="icon-btn modal-close" data-close="modal-import">✕</button>
+      </div>
+      <form id="import-form" class="modal-body">
+        <div class="field-row">
+          <label for="import-course-input">Corso universitario di destinazione</label>
+          <input id="import-course-input" type="text" list="course-suggestions" placeholder="Scegli un corso o scrivine uno nuovo..." required />
+          <datalist id="course-suggestions"></datalist>
+        </div>
+        <div class="field-row">
+          <label>Seleziona o trascina i file (.docx, .doc, .rtf, .pdf, .pptx, .md)</label>
+          <div id="import-dropzone" class="dropzone" tabindex="0">
+            <input id="import-file-input" type="file" multiple accept=".docx,.doc,.rtf,.odt,.pdf,.pptx,.ppt,.key,.md,.txt,.png,.jpg,.jpeg" class="hidden" />
+            <div class="dropzone-content">
+              <strong>Trascina qui slide e appunti Word</strong>
+              <span>oppure clicca per scegliere dal Mac (Download, Documenti, Scrivania)</span>
+              <small id="import-files-summary">Nessun file selezionato</small>
+            </div>
+          </div>
+        </div>
+        <label class="checkbox-inline">
+          <input id="import-create-lecture-note" type="checkbox" checked />
+          <span>Per slide PDF/PPTX crea automaticamente una nota <em>Appunti Lezione &amp; Slide</em> collegata</span>
+        </label>
+        <p class="modal-hint">I file Word (<code>.docx</code>, <code>.doc</code>, <code>.rtf</code>) vengono convertiti automaticamente in Markdown modificabile e l'originale viene conservato in <code>allegati/</code>.</p>
+        <div class="modal-actions">
+          <button type="button" class="btn modal-close" data-close="modal-import">Annulla</button>
+          <button id="import-submit-btn" type="submit" class="btn primary">Importa nel Corso</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div id="toast-container" class="toast-container"></div>
+
+  <script src="/app.js"></script>
+</body>
+</html>
